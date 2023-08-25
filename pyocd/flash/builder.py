@@ -865,18 +865,24 @@ class FlashBuilder(MemoryBuilder):
             for sector in self.sector_list if sector.are_any_pages_not_same()
         )
 
-        self.flash.init(self.flash.Operation.ERASE)
+        # Merge adjacent sectors into contiguous ranges to erase them in one go.
+        erase_list = []
         for sector in self.sector_list:
-            if sector.are_any_pages_not_same():
-                if self.region.is_erasable:
-                    # Erase the sector
-                    for addr in sector.addrs:
-                        self.flash.erase_sector(addr)
-                    sector.mark_all_pages_not_same()
-                    progress += sector.erase_weight
-                    if erase_weight > 0:
-                        progress_cb(float(progress) / float(erase_weight))
-        self.flash.uninit()
+            if sector.are_any_pages_not_same() and self.region.is_erasable:
+                if len(erase_list) and erase_list[-1][1] == sector.addr:
+                    erase_list[-1] = (erase_list[-1][0], erase_list[-1][1] + sector.size, erase_list[-1][2] + sector.erase_weight)
+                else: erase_list.append((sector.addr, sector.addr + sector.size, sector.erase_weight))
+                sector.mark_all_pages_not_same()
+
+        if len(erase_list):
+            self.flash.init(self.flash.Operation.ERASE)
+            for addr, end, weight in erase_list:
+                # Erase the sector
+                self.flash.erase_sector(addr, end - addr)
+                progress += weight
+                if erase_weight > 0:
+                    progress_cb(float(progress) / float(erase_weight))
+            self.flash.uninit()
 
     def _next_nonsame_page(self, i):
         if i >= len(self.page_list):

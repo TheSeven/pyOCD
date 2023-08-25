@@ -150,24 +150,29 @@ class FlashDebugSequence(Flash):
         params = FlashSequenceParams(self.Operation.ERASE, address, 0, 0)
         self._run_sequence(self._SEQ_ERASE_CHIP, params)
 
-    def erase_sector(self, address: int) -> None:
+    def erase_sector(self, address: int, size: Optional[int] = None) -> None:
         assert self._active_operation == self.Operation.ERASE
 
         if self.region is None:
             raise FlashEraseFailure("flash erase sector failed: flash region is not set", address=address)
 
-        sector = self.get_sector_info(address)
-        if sector is None:
-            raise FlashEraseFailure("address is not within any sector", address=address)
-
         if not self._has_sequence(self._SEQ_ERASE_SECTOR):
             raise FlashEraseFailure("flash erase sector sequence not available", address=address)
 
-        TRACE.debug("call erase_sector(%#010x)", address)
-        params = FlashSequenceParams(self.Operation.ERASE, address, 0,
-                                     int(self._get_region_attr(address, '_flashinfo_block_arg', 0)))
-        timeout = self._get_region_attr(address, '_flashinfo_etime')
-        self._run_sequence(self._SEQ_ERASE_SECTOR, params, timeout=timeout)
+        end = None
+        while end is None or address < end:
+            sector = self.get_sector_info(address)
+            if sector is None:
+                raise FlashEraseFailure("address is not within any sector", address=address)
+            if end is None:
+                end = address + (sector.size if size is None else size)
+
+            TRACE.debug("call erase_sector(%#010x)", address)
+            params = FlashSequenceParams(self.Operation.ERASE, address, 0,
+                                         int(self._get_region_attr(address, '_flashinfo_block_arg', 0)))
+            timeout = self._get_region_attr(address, '_flashinfo_etime')
+            self._run_sequence(self._SEQ_ERASE_SECTOR, params, timeout=timeout)
+            address += sector.size
 
     def program_page(self, address: int, bytes) -> None:
         assert self._active_operation == self.Operation.PROGRAM
