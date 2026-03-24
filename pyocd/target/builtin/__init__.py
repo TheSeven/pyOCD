@@ -129,7 +129,7 @@ from . import target_ytm32b1le0
 from . import target_ytm32b1me0
 from . import target_ytm32b1md1
 from . import target_PY32F002Bx6
-from . import target_PY32F003x6
+from . import target_PY32F030x6
 from . import target_PY32F07xxB
 from . import target_APM32F0xxxx
 
@@ -297,7 +297,7 @@ BUILTIN_TARGETS = {
           'ytm32b1me0': target_ytm32b1me0.YTM32B1ME0,
           'ytm32b1md1': target_ytm32b1md1.YTM32B1MD1,
           'py32f002bx6': target_PY32F002Bx6.PY32F002Bx6,
-          'py32f003x6': target_PY32F003x6.PY32F003x6,
+          'py32f030x6': target_PY32F030x6.PY32F030x6,
           'py32f07xxb': target_PY32F07xxB.PY32F07xxB,
           'apm32f0xxxx': target_APM32F0xxxx.APM32F0xxxx,
          }

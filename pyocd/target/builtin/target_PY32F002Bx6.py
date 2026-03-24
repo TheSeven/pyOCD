@@ -113,7 +113,7 @@ class PY32F002Bx6(CoreSightTarget):
 
     def __init__(self, session):
         super(PY32F002Bx6, self).__init__(session, self.MEMORY_MAP)
-        self._svd_location = SVDFile.from_builtin("py32f002bxx.svd")
+        self._svd_location = SVDFile.from_builtin("PY32F002Bxx.svd")
 
     def post_connect_hook(self):
         self.write_memory(RCC_APBENR1, self.read_memory(RCC_APBENR1) | RCC_APBENR1_DBGMCU)
