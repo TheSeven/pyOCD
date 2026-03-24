@@ -62,7 +62,7 @@ FLASH_ALGO = {
     ],
     'min_program_length': 0x80,
     'flash_start': 0x8000000,
-    'flash_size': 0x8000,
+    'flash_size': 0x6000,
     'sector_sizes': (
         (0x0, 0x80),
     ),
@@ -102,17 +102,17 @@ OPT_ALGO = {
 }
 
 
-class PY32F002Bx6(CoreSightTarget):
+class PY32F002Bx5(CoreSightTarget):
     VENDOR = "Puya"
 
     MEMORY_MAP = MemoryMap(
         FlashRegion(    start=0x1fff0e80,  length=0x10,        blocksize=0x10,                      algo=OPT_ALGO),
-        FlashRegion(    start=0x08000000,  length=0x8000,      blocksize=0x80, is_boot_memory=True, algo=FLASH_ALGO, erase_all_weight=3, erase_sector_weight=3, program_page_weight=2),
-        RamRegion(      start=0x20000000,  length=0x1000),
+        FlashRegion(    start=0x08000000,  length=0x6000,      blocksize=0x80, is_boot_memory=True, algo=FLASH_ALGO, erase_all_weight=3, erase_sector_weight=3, program_page_weight=2),
+        RamRegion(      start=0x20000000,  length=0xc00),
     )
 
     def __init__(self, session):
-        super(PY32F002Bx6, self).__init__(session, self.MEMORY_MAP)
+        super(PY32F002Bx5, self).__init__(session, self.MEMORY_MAP)
         self._svd_location = SVDFile.from_builtin("PY32F002Bxx.svd")
 
     def post_connect_hook(self):
