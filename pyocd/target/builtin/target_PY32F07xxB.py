@@ -107,7 +107,7 @@ class PY32F07xxB(CoreSightTarget):
     MEMORY_MAP = MemoryMap(
         FlashRegion(    start=0x1fff3100,  length=0x20,        blocksize=0x20,                       algo=OPT_ALGO),
         FlashRegion(    start=0x08000000,  length=0x20000,     blocksize=0x100, is_boot_memory=True, algo=FLASH_ALGO, erase_all_weight=3, erase_sector_weight=3, program_page_weight=2),
-        RamRegion(      start=0x20000000,  length=0x8000),
+        RamRegion(      start=0x20000000,  length=0x4000),
     )
 
     def __init__(self, session):
