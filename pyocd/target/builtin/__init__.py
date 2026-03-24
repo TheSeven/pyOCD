@@ -149,7 +149,7 @@ from . import target_Air001
 from . import target_Air32F103xx
 from . import target_AMA3B1KK
 from . import target_PY32F002Bx6
-from . import target_PY32F003x6
+from . import target_PY32F030x6
 from . import target_PY32F07xxB
 from . import target_APM32F0xxxx
 
@@ -367,7 +367,7 @@ BUILTIN_TARGETS = {
           'air32f103xg': target_Air32F103xx.Air32F103xG,
           'ama3b1kk_kbr': target_AMA3B1KK.AMA3B1KK_KBR,
           'py32f002bx6': target_PY32F002Bx6.PY32F002Bx6,
-          'py32f003x6': target_PY32F003x6.PY32F003x6,
+          'py32f030x6': target_PY32F030x6.PY32F030x6,
           'py32f07xxb': target_PY32F07xxB.PY32F07xxB,
           'apm32f0xxxx': target_APM32F0xxxx.APM32F0xxxx,
          }

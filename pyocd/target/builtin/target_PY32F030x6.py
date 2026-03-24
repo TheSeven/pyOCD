@@ -102,7 +102,7 @@ OPT_ALGO = {
 }
 
 
-class PY32F003x6(CoreSightTarget):
+class PY32F030x6(CoreSightTarget):
     VENDOR = "Puya"
 
     MEMORY_MAP = MemoryMap(
@@ -112,8 +112,8 @@ class PY32F003x6(CoreSightTarget):
     )
 
     def __init__(self, session):
-        super(PY32F003x6, self).__init__(session, self.MEMORY_MAP)
-        self._svd_location = SVDFile.from_builtin("py32f003xx.svd")
+        super(PY32F030x6, self).__init__(session, self.MEMORY_MAP)
+        self._svd_location = SVDFile.from_builtin("PY32F030xx.svd")
 
     def post_connect_hook(self):
         self.write_memory(RCC_APBENR1, self.read_memory(RCC_APBENR1) | RCC_APBENR1_DBGMCU)
