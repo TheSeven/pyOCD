@@ -95,7 +95,9 @@ from . import target_RTL8195AM
 from . import target_RTL8762C
 from . import target_CC3220SF
 from . import target_CC3220SF
+from ..family import target_psoc4
 from ..family import target_psoc6
+from .cypress import target_CY8C4xxx
 from .cypress import target_CY8C6xxA
 from .cypress import target_CY8C6xx7
 from .cypress import target_CY8C6xx5
@@ -146,6 +148,10 @@ from . import target_STM32H7B0xx
 from . import target_Air001
 from . import target_Air32F103xx
 from . import target_AMA3B1KK
+from . import target_PY32F002Bxx
+from . import target_PY32F030xx
+from . import target_PY32F07xxx
+from . import target_APM32F0xxxx
 
 ## @brief Dictionary of all builtin targets.
 #
@@ -250,6 +256,7 @@ BUILTIN_TARGETS = {
           'rtl8195am': target_RTL8195AM.RTL8195AM,
           'rtl8762c': target_RTL8762C.RTL8762C,
           'cc3220sf': target_CC3220SF.CC3220SF,
+          'cy8c4xxx': target_CY8C4xxx.CY8C4xxx,
           'cy8c6xxa': target_CY8C6xxA.CY8C6xxA,
           'cy8c6xx7': target_CY8C6xx7.CY8C6xx7,
           'cy8c6xx7_s25fs512s': target_CY8C6xx7.CY8C6xx7_S25FS512S,
@@ -359,4 +366,11 @@ BUILTIN_TARGETS = {
           'air32f103xe': target_Air32F103xx.Air32F103xE,
           'air32f103xg': target_Air32F103xx.Air32F103xG,
           'ama3b1kk_kbr': target_AMA3B1KK.AMA3B1KK_KBR,
+          'py32f002bx5': target_PY32F002Bxx.PY32F002Bx5,
+          'py32f030x4': target_PY32F030xx.PY32F030x4,
+          'py32f030x6': target_PY32F030xx.PY32F030x6,
+          'py32f030x7': target_PY32F030xx.PY32F030x7,
+          'py32f030x8': target_PY32F030xx.PY32F030x8,
+          'py32f07xxb': target_PY32F07xxx.PY32F07xxB,
+          'apm32f0xxxx': target_APM32F0xxxx.APM32F0xxxx,
          }
