@@ -30,16 +30,16 @@ LOG = logging.getLogger(__name__)
 
 class CortexM_PSoC4(CortexM):
     def reset(self, reset_type=None):
-        if reset_type is not Target.ResetType.HW:
+        if reset_type is not Target.ResetType.HARDWARE:
             self.session.notify(Target.Event.PRE_RESET, self)
         self._run_token += 1
-        if reset_type is Target.ResetType.HW:
+        if reset_type is Target.ResetType.HARDWARE:
             self._ap.dp.reset()
             sleep(0.5)
             self._ap.dp.connect()
             self.fpb.enable()
         else:
-            if reset_type is Target.ResetType.SW_VECTRESET:
+            if reset_type is Target.ResetType.VECTRESET:
                 mask = CortexM.NVIC_AIRCR_VECTRESET
             else:
                 mask = CortexM.NVIC_AIRCR_SYSRESETREQ
@@ -65,7 +65,7 @@ class CortexM_PSoC4(CortexM):
 
                     sleep(0.01)
 
-        if reset_type is not Target.ResetType.HW:
+        if reset_type is not Target.ResetType.HARDWARE:
             self.session.notify(Target.Event.POST_RESET, self)
 
     def wait_halted(self):
@@ -104,7 +104,7 @@ class PSoC4(CoreSightTarget):
 
     def create_psoc_cores(self):
         core0 = self.cortex_m_core_class(self.session, self.aps[0], self.memory_map, 0)
-        core0.default_reset_type = self.ResetType.SW_SYSRESETREQ
+        core0.default_reset_type = Target.ResetType.SYSRESETREQ
         self.aps[0].core = core0
         core0.init()
         self.add_core(core0)
