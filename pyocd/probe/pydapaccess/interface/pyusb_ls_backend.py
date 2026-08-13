@@ -99,6 +99,7 @@ class PyUSBLS(Interface):
     @staticmethod
     def get_all_connected_interfaces():
         """@brief Returns all the connected devices with a CMSIS-DAP Low Speed interface."""
+        if not IS_AVAILABLE: return []
         # find all cmsis-dap devices
         try:
             all_devices = libusb_package.find(find_all=True, custom_match=HasCmsisDapLSInterface())

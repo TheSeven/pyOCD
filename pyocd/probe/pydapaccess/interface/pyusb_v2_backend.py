@@ -207,6 +207,7 @@ class PyUSBv2(Interface):
     @staticmethod
     def get_all_connected_interfaces():
         """@brief Returns all the connected devices with a CMSIS-DAPv2 interface."""
+        if not IS_AVAILABLE: return []
         # find all cmsis-dap devices
         try:
             all_devices = usb_find(find_all=True, custom_match=HasCmsisDapv2Interface())
