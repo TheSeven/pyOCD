@@ -108,10 +108,10 @@ class FlashEraser(object):
     def _sector_erase(self, addresses):
         flash = None
         currentRegion = None
-        
+
         # Convert the specs into sorted start and end addresses.
         addresses = sorted([self._convert_spec(s) for s in addresses], key=lambda a: a[0])
-        
+
         # Merge adjacent address ranges
         merged = []
         for start, end in addresses:
@@ -142,7 +142,7 @@ class FlashEraser(object):
                     flash.init(flash.Operation.ERASE)
 
                 assert flash is not None
-                
+
                 # Trim access to region bounds
                 end = min(end_addr, region.end)
 
@@ -158,7 +158,7 @@ class FlashEraser(object):
                     sector_addr -= delta
 
                 # Erase this range.
-                size = (end - sector_addr + sector_info.size - 1) & ~(sector_info.size - 1)
+                size = ((end - sector_addr - 1) // sector_info.size + 1) * sector_info.size
                 LOG.info("Erasing sector 0x%08x (%d bytes)", sector_addr, size)
                 flash.erase_sector(sector_addr, size)
 
@@ -168,6 +168,14 @@ class FlashEraser(object):
             flash.cleanup()
 
     def _convert_spec(self, spec):
+        def single_sector_end(page_addr):
+            region = self._session.target.memory_map.get_region_for_address(page_addr)
+            if (region is not None) and region.is_flash and (region.flash is not None):
+                sector_info = region.flash.get_sector_info(page_addr)
+                if sector_info is not None:
+                    return page_addr + sector_info.size
+            return page_addr + 1
+
         if isinstance(spec, str):
             # Convert spec from string to range.
             if '-' in spec:
@@ -181,11 +189,11 @@ class FlashEraser(object):
                 end_addr = page_addr + length
             else:
                 page_addr = int(spec, base=0)
-                end_addr = page_addr + self._session.target.memory_map.get_region_for_address(page_addr).flash.get_sector_info(page_addr).size
+                end_addr = single_sector_end(page_addr)
         elif isinstance(spec, tuple):
             page_addr = spec[0]
             end_addr = spec[1]
         else:
             page_addr = spec
-            end_addr = page_addr + self._session.target.memory_map.get_region_for_address(page_addr).flash.get_sector_info(page_addr).size
+            end_addr = single_sector_end(page_addr)
         return page_addr, end_addr

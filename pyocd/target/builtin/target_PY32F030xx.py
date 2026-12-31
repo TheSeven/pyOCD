@@ -112,7 +112,7 @@ class PY32F030x4(CoreSightTarget):
     )
 
     def __init__(self, session):
-        super(PY32F030x6, self).__init__(session, self.MEMORY_MAP)
+        super(PY32F030x4, self).__init__(session, self.MEMORY_MAP)
         self._svd_location = SVDFile.from_builtin("PY32F030xx.svd")
 
     def post_connect_hook(self):
@@ -152,7 +152,7 @@ class PY32F030x7(CoreSightTarget):
     )
 
     def __init__(self, session):
-        super(PY32F030x6, self).__init__(session, self.MEMORY_MAP)
+        super(PY32F030x7, self).__init__(session, self.MEMORY_MAP)
         self._svd_location = SVDFile.from_builtin("PY32F030xx.svd")
 
     def post_connect_hook(self):
@@ -172,7 +172,7 @@ class PY32F030x8(CoreSightTarget):
     )
 
     def __init__(self, session):
-        super(PY32F030x6, self).__init__(session, self.MEMORY_MAP)
+        super(PY32F030x8, self).__init__(session, self.MEMORY_MAP)
         self._svd_location = SVDFile.from_builtin("PY32F030xx.svd")
 
     def post_connect_hook(self):
