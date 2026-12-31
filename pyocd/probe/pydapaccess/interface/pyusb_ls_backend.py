@@ -28,6 +28,7 @@ from .common import (
     filter_device_by_class,
     is_known_cmsis_dap_vid_pid,
     generate_device_unique_id,
+    resync_interface,
     )
 from ..dap_access_api import DAPAccessIntf
 from ... import common
@@ -90,6 +91,9 @@ class PyUSBLS(Interface):
             usb.util.claim_interface(dev, interface_number)
         except usb.core.USBError as exc:
             raise DAPAccessIntf.DeviceError("Unable to open device") from exc
+
+        # Discard any state left over from a previous session
+        resync_interface(dev, interface)
 
         # Update all class variables if we made it here
         self.dev = dev
