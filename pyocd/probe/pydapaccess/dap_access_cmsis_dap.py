@@ -750,7 +750,17 @@ class DAPAccessCMSISDAP(DAPAccessIntf):
             return
 
         self._interface.open()
+        try:
+            self._init_opened_probe()
+        except BaseException:
+            # Don't leave the interface half-open, otherwise all further open() attempts would fail.
+            try:
+                self._interface.close()
+            except Exception as exc:
+                LOG.debug("Failed to close CMSIS-DAP probe %s after open failure: %s", self._unique_id, exc)
+            raise
 
+    def _init_opened_probe(self):
         # If this probe has already been opened and examined previously, we don't need to examine it again.
         if self._has_opened_once:
             self._init_deferred_buffers()

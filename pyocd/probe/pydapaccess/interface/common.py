@@ -17,13 +17,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import logging
+import usb.core
 import usb.util
 from hashlib import sha1
 from base64 import b32encode
 from typing import (List, Tuple, Union, TYPE_CHECKING)
 
 if TYPE_CHECKING:
-    from usb.core import Interface
+    from usb.core import Device, Interface
+
+LOG = logging.getLogger(__name__)
 
 # USB class codes.
 USB_CLASS_COMPOSITE = 0x00
@@ -164,3 +168,20 @@ def generate_device_unique_id(vid: int, pid: int, *locations: Union[int, str]) -
     s = f"{vid:4x},{pid:4x}," + ",".join(str(locations))
     return b32encode(sha1(s.encode()).digest()).decode('ascii')
 
+
+def resync_interface(dev: "Device", interface: "Interface") -> None:
+    """@brief Resynchronize a probe interface's state at the start of a session.
+
+    Sends a SET_INTERFACE request selecting the interface's alternate setting (even though it is usually
+    already selected). Per the USB spec, this resets the data toggles and halt state of the interface's
+    endpoints on both sides. Probes may additionally use it to discard stale requests and responses left
+    over from a previous session that ended in the middle of a transfer, which would otherwise cause all
+    responses in the new session to be off by one.
+
+    Failures are only logged, because devices with a single alternate setting are allowed to STALL this
+    request, and some host platforms don't support it.
+    """
+    try:
+        dev.set_interface_altsetting(interface.bInterfaceNumber, interface.bAlternateSetting)
+    except (usb.core.USBError, NotImplementedError) as exc:
+        LOG.debug("SET_INTERFACE on interface %d failed: %s", interface.bInterfaceNumber, exc)

@@ -31,6 +31,7 @@ from .common import (
     is_known_cmsis_dap_vid_pid,
     check_ep,
     generate_device_unique_id,
+    resync_interface,
     )
 from ..dap_access_api import DAPAccessIntf
 from ... import common
@@ -125,6 +126,9 @@ class PyUSBv2(Interface):
             usb.util.claim_interface(dev, interface_number)
         except usb.core.USBError as exc:
             raise DAPAccessIntf.DeviceError(f"Unable to claim interface for probe {self.serial_number}") from exc
+
+        # Discard any state left over from a previous session
+        resync_interface(dev, interface)
 
         # Update all class variables if we made it here
         self.ep_out = ep_out
