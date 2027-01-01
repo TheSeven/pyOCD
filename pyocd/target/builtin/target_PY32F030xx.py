@@ -54,7 +54,7 @@ FLASH_ALGO = {
     'end_stack': 0x20000100,
     'page_size': 0x80,
     'analyzer_supported': True,
-    'analyzer_address': 0x20000300,
+    'analyzer_address': 0x20000a00,
     'begin_data': 0x20000200,
     'page_buffers': [
         0x20000200,
@@ -107,7 +107,7 @@ class PY32F030x4(CoreSightTarget):
 
     MEMORY_MAP = MemoryMap(
         FlashRegion(    start=0x1fff0e80,  length=0x10,        blocksize=0x10,                      algo=OPT_ALGO),
-        FlashRegion(    start=0x08000000,  length=0x4000,      blocksize=0x80, is_boot_memory=True, algo=FLASH_ALGO, erase_all_weight=3, erase_sector_weight=3, program_page_weight=2),
+        FlashRegion(    start=0x08000000,  length=0x4000,      blocksize=0x80, is_boot_memory=True, algo=dict(FLASH_ALGO, analyzer_supported=False), erase_all_weight=3, erase_sector_weight=3, program_page_weight=2),
         RamRegion(      start=0x20000000,  length=0x800),
     )
 

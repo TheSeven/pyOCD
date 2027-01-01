@@ -54,7 +54,7 @@ FLASH_ALGO = {
     'end_stack': 0x20000100,
     'page_size': 0x80,
     'analyzer_supported': True,
-    'analyzer_address': 0x20000300,
+    'analyzer_address': 0x20000600,
     'begin_data': 0x20000200,
     'page_buffers': [
         0x20000200,

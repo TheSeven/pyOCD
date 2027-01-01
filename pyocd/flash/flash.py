@@ -334,16 +334,28 @@ class Flash:
             val = (size_val << 0) | (addr_val << 16)
             data.append(val)
 
-        self.target.write_memory_block32(self.page_buffers[0], data)
+        # If the analyzer code is located above the table, it must not grow into the analyzer, so split the work into batches.
+        table_addr = self.page_buffers[0]
+        analyzer_addr = self.flash_algo['analyzer_address']
+        if analyzer_addr > table_addr:
+            batch_size = (analyzer_addr - table_addr) // 4
+            assert batch_size > 0
+        else:
+            batch_size = len(data)
 
-        # update core register to execute the subroutine
-        TRACE.debug("call compute crc(%x, %x)", self.page_buffers[0], len(data))
-        self._call_function_and_wait(self.flash_algo['analyzer_address'], self.page_buffers[0], len(data),
-                timeout=self.target.session.options.get('flash.timeout.analyzer'))
+        crcs = []
+        for start in range(0, len(data), batch_size):
+            batch = data[start:start + batch_size]
+            self.target.write_memory_block32(table_addr, batch)
 
-        # Read back the CRCs for each section
-        data = self.target.read_memory_block32(self.page_buffers[0], len(data))
-        return data
+            # update core register to execute the subroutine
+            TRACE.debug("call compute crc(%x, %x)", table_addr, len(batch))
+            self._call_function_and_wait(analyzer_addr, table_addr, len(batch),
+                    timeout=self.target.session.options.get('flash.timeout.analyzer'))
+
+            # Read back the CRCs for each section
+            crcs.extend(self.target.read_memory_block32(table_addr, len(batch)))
+        return crcs
 
     def erase_all(self):
         """@brief Erase all the flash.
