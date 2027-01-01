@@ -102,6 +102,26 @@ OPT_ALGO = {
 }
 
 
+class PY32F002Ax5(CoreSightTarget):
+    VENDOR = "Puya"
+
+    MEMORY_MAP = MemoryMap(
+        FlashRegion(    start=0x1fff0e80,  length=0x10,        blocksize=0x10,                      algo=OPT_ALGO),
+        FlashRegion(    start=0x08000000,  length=0x5000,      blocksize=0x80, is_boot_memory=True, algo=dict(FLASH_ALGO, analyzer_address=0x20000600), erase_all_weight=3, erase_sector_weight=3, program_page_weight=2),
+        RamRegion(      start=0x20000000,  length=0xc00),
+    )
+
+    def __init__(self, session):
+        super(PY32F002Ax5, self).__init__(session, self.MEMORY_MAP)
+        self._svd_location = SVDFile.from_builtin("PY32F030xx.svd")
+
+    def post_connect_hook(self):
+        self.write_memory(RCC_APBENR1, self.read_memory(RCC_APBENR1) | RCC_APBENR1_DBGMCU)
+        self.write_memory(DBGMCU_CR, DBGMCU_CR_VAL)
+        self.write_memory(DBG_APB_FZ1, DBG_APB_FZ1_VAL)
+        self.write_memory(DBG_APB_FZ2, DBG_APB_FZ2_VAL)
+
+
 class PY32F030x4(CoreSightTarget):
     VENDOR = "Puya"
 
